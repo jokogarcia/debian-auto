@@ -4,7 +4,26 @@ Build a custom Debian 13 (Trixie) amd64 installer ISO from a stock netinst or in
 
 The automated installer uses guided LVM partitioning, creates the configured user, and can connect to a WPA-Personal Wi-Fi network. The post-install script configures NetworkManager Wi-Fi, installs GNOME and desktop applications, and sets up development tools including Node.js, Docker, and VSCodium.
 
+## Installed packages
+### From Debian repo:
+- curl, sudo, wget, ca-certificates-gnupg, gnome, chromium, flatpak, gnome-software-plugin-flatpak, git, gimp, inkscape, audacity
+
+### From other repos:
+- Proton VPN GUI (from official proton repo)
+- NodeJs: latest from nodesource
+- Docker Engine (from official docker debian repo)
+- VS Codium (from official vscodium apt repo)
+
+### Flatpak:
+- Microsoft Edge
+
+### NPM global packages
+- yarn
+- @openai/codex
+
 ## Dependencies
+
+These are required for running build-iso.sh.
 
 - Linux with Bash, Python 3.9 or later, OpenSSL with SHA-512 password hashing support, and `xorriso`.
 - A Debian 13 amd64 netinst or installer DVD ISO.
