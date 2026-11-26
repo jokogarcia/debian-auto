@@ -35,10 +35,10 @@ d-i keyboard-configuration/xkb-keymap select us
 d-i netcfg/choose_interface select auto
 
 # Wi-Fi configuration
-#d-i netcfg/wireless_essid string {WIFI_SSID}
-#d-i netcfg/wireless_essid_again string {WIFI_SSID}
-#d-i netcfg/wireless_security_type select wpa
-#d-i netcfg/wireless_wpa string {WIFI_PASSWORD}
+d-i netcfg/wireless_essid string {WIFI_SSID}
+d-i netcfg/wireless_essid_again string {WIFI_SSID}
+d-i netcfg/wireless_security_type select wpa
+d-i netcfg/wireless_wpa string {WIFI_PASSWORD}
 
 # To pick a particular interface instead:
 #d-i netcfg/choose_interface select eth1
@@ -97,7 +97,7 @@ d-i netcfg/get_domain string quinhome
 
 # If you want to completely disable firmware lookup (i.e. not use firmware
 # files or packages that might be available on installation images):
-d-i hw-detect/firmware-lookup string never
+#d-i hw-detect/firmware-lookup string never
 
 # If non-free firmware is needed for the network or other hardware, you can
 # configure the installer to always try to load it, without prompting. Or
@@ -119,7 +119,7 @@ d-i hw-detect/firmware-lookup string never
 # Default value for the mirror protocol: http.
 #d-i mirror/protocol string ftp
 d-i mirror/country string germany
-d-i mirror/http/hostname string http.us.debian.org
+d-i mirror/http/hostname string deb.debian.org
 d-i mirror/http/directory string /debian
 d-i mirror/http/proxy string
 
@@ -142,13 +142,10 @@ d-i passwd/root-login boolean false
 #d-i passwd/root-password-crypted password [crypt(3) hash]
 
 # To create a normal user account.
-#d-i passwd/user-fullname string {MAIN_USER_FULL}
-#d-i passwd/username string {MAIN_USER}
-# Normal user's password, either in clear text
-d-i passwd/user-password password {MAIN_PW}
-d-i passwd/user-password-again password {MAIN_PW}
-# or encrypted using a crypt(3) hash.
-#d-i passwd/user-password-crypted password [crypt(3) hash]
+d-i passwd/user-fullname string {MAIN_USER_FULL}
+d-i passwd/username string {MAIN_USER}
+# Normal user's password as a crypt(3) hash.
+d-i passwd/user-password-crypted password {MAIN_PW_HASH}
 # Create the first user with the specified UID instead of the default.
 #d-i passwd/user-uid string 1010
 
@@ -353,7 +350,7 @@ d-i apt-setup/contrib boolean true
 # this setting).
 #d-i apt-setup/disable-cdrom-entries boolean true
 # Uncomment this if you don't want to use a network mirror.
-d-i apt-setup/use_mirror boolean false
+d-i apt-setup/use_mirror boolean true
 # Select which update services to use; define the mirrors to be used.
 # Values shown below are the normal defaults.
 #d-i apt-setup/services-select multiselect security, updates
@@ -493,6 +490,6 @@ d-i finish-install/reboot_in_progress note
 # packages and run commands in the target system.
 # Execute post-installation script
 d-i preseed/late_command string \
-    cp /cdrom/scripts/post-install.sh /target/tmp/post-install.sh && \
-    in-target /bin/bash /tmp/post-install.sh && \
-    rm /target/tmp/post-install.sh
+    (umask 077; cp /cdrom/scripts/post-install.sh /target/tmp/post-install.sh) && \
+    (status=0; in-target /bin/bash /tmp/post-install.sh {MAIN_USER} || status=$?; \
+    rm -f /target/tmp/post-install.sh; exit "$status")
