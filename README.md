@@ -3,8 +3,12 @@
 Build a custom Debian 13 (Trixie) amd64 installer ISO from a stock netinst or installer DVD image. The builder embeds a Debian Installer preseed and a post-install script, then adds an **Automated install** entry to the BIOS and UEFI menus.
 
 The automated installer uses guided LVM partitioning, creates the configured user, and can connect to a WPA-Personal Wi-Fi network. The post-install script configures NetworkManager Wi-Fi, installs GNOME and desktop applications, and sets up development tools including Node.js, Docker, and VSCodium.
+## IMPORTANT:
+**The user password and the wifi password will be unencrypted and recoverable from the resulting ISO files, so use at your own risk.**
 
 ## Installed packages
+The following packages are automatically installed.
+
 ### From Debian repo:
 - curl, sudo, wget, ca-certificates-gnupg, gnome, chromium, flatpak, gnome-software-plugin-flatpak, git, gimp, inkscape, audacity
 
