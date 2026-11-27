@@ -9,7 +9,6 @@ export DEBIAN_FRONTEND=noninteractive
 # ============================================================
 
 TARGET_USER="${1:-${SUDO_USER:-}}"
-NODE_CHANNEL="${NODE_CHANNEL:-current}"
 ARCH="$(dpkg --print-architecture)"
 
 # Detect the primary user when running through preseed.
@@ -132,7 +131,8 @@ apt-get install -y \
     git \
     gimp \
     inkscape \
-    audacity
+    audacity \
+    extrepo
 
 # System tray support for Proton VPN
 apt-get install -y \
@@ -144,25 +144,10 @@ apt-get install -y \
 # ============================================================
 
 log "Installing Node.js"
-
-curl -fsSL \
-    https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key \
-    | gpg --dearmor --yes \
-        -o /etc/apt/keyrings/nodesource.gpg
-
-chmod 0644 /etc/apt/keyrings/nodesource.gpg
-
-cat > /etc/apt/sources.list.d/nodesource.sources <<EOF
-Types: deb
-URIs: https://deb.nodesource.com/node_${NODE_CHANNEL}.x
-Suites: nodistro
-Components: main
-Architectures: ${ARCH}
-Signed-By: /etc/apt/keyrings/nodesource.gpg
-EOF
-
-apt-get update
-apt-get install -y nodejs
+extrepo search node
+extrepo enable node_24.x
+apt update
+apt install -y nodejs
 
 # ============================================================
 # 5. Docker Engine - official Docker repository
@@ -170,20 +155,7 @@ apt-get install -y nodejs
 
 log "Installing Docker Engine"
 
-curl -fsSL \
-    https://download.docker.com/linux/debian/gpg \
-    -o /etc/apt/keyrings/docker.asc
-
-chmod 0644 /etc/apt/keyrings/docker.asc
-
-cat > /etc/apt/sources.list.d/docker.sources <<EOF
-Types: deb
-URIs: https://download.docker.com/linux/debian
-Suites: trixie
-Components: stable
-Architectures: ${ARCH}
-Signed-By: /etc/apt/keyrings/docker.asc
-EOF
+extrepo enable docker-ce
 
 apt-get update
 
@@ -207,17 +179,7 @@ systemctl enable containerd.service
 # ============================================================
 
 log "Installing VSCodium"
-
-curl -fsSL \
-    https://repo.vscodium.dev/vscodium.gpg \
-    | gpg --dearmor --yes \
-        -o /usr/share/keyrings/vscodium.gpg
-
-chmod 0644 /usr/share/keyrings/vscodium.gpg
-
-curl -fsSL \
-    https://repo.vscodium.dev/vscodium.sources \
-    -o /etc/apt/sources.list.d/vscodium.sources
+extrepo enable vscodium
 
 apt-get update
 apt-get install -y codium
@@ -228,18 +190,7 @@ apt-get install -y codium
 
 log "Installing Proton VPN"
 
-PROTON_DEB="protonvpn-stable-release_1.0.10_all.deb"
-PROTON_SHA256="c8a9fffb4ebdd63db08ce7f11c9b0ac394064ae6a210feb9ab63a0f7d8d060a7"
-
-curl -fsSL \
-    "https://repo.protonvpn.com/debian/dists/stable/main/binary-all/${PROTON_DEB}" \
-    -o "${TEMP_DIR}/${PROTON_DEB}"
-
-# Verify package integrity
-echo "${PROTON_SHA256}  ${TEMP_DIR}/${PROTON_DEB}" \
-    | sha256sum --check -
-
-apt-get install -y "${TEMP_DIR}/${PROTON_DEB}"
+extrepo enable protonvpn
 
 apt-get update
 apt-get install -y proton-vpn-gnome-desktop
